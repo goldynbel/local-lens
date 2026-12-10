@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Target } from "lucide-react";
 import { statusLabel, type Assessment, type Requirement, type Scenario } from "../lib/simulation";
 
@@ -17,7 +16,6 @@ export default function LennysLens({ marketName, requirements, result, scenario,
     edge.source_id === origin?.id && edge.impact === "blocked"
   ) ?? [...result.activeEdges].find(edge => edge.source_id === origin?.id);
 
-  const pose = isBrief ? "recommend" : scenario ? "discover" : "investigate";
   const line = isBrief ? "Here’s the play." :
     scenario ? "Watch the ripple effect." :
     priority && result.statuses.get(priority.id) === "blocked" ? "Small detail. Big consequences." :
@@ -48,9 +46,6 @@ export default function LennysLens({ marketName, requirements, result, scenario,
           <div><dt>Next move</dt><dd>{isBrief && <strong>{result.recommendation}. </strong>}{action}</dd></div>
         </dl>
       </div>
-    </div>
-    <div className="lenny-stage" aria-hidden="true">
-      <Image src={`/lenny/${pose}.webp`} alt="" width={540} height={540} unoptimized />
     </div>
   </aside>;
 }

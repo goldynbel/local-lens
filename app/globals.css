@@ -90,9 +90,9 @@ p,small{color:var(--muted)}
 .text-button{color:#b2c3ff;padding:5px 0}
 .padded{padding:17px 19px}
 .padded p{font-size:14px}
-.lenny{display:grid;grid-template-columns:minmax(0,1fr) minmax(186px,29%);margin-top:17px;border-color:#3a5190;background:linear-gradient(110deg,#14223e 5%,#16284c 64%,#244699)}
+.lenny{margin-top:17px;border-color:#3a5190;background:linear-gradient(110deg,#14223e 5%,#16284c 64%,#244699)}
 .bottom-grid .lenny{margin-top:0}
-.lenny-copy{padding:19px 0 19px 23px}
+.lenny-copy{padding:19px 23px}
 .lenny-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lenny-heading svg{color:#adbfff;flex:none}
 .lenny-heading h2{font-size:16px;letter-spacing:0;color:#e8eeff}
@@ -102,11 +102,7 @@ p,small{color:var(--muted)}
 .lenny-insight div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px}
 .lenny-insight dt{color:#b9caff;font-size:12px;font-weight:730}
 .lenny-insight dd{color:#edf2ff;font-size:14px;line-height:1.4}
-.lenny-stage{position:relative;isolation:isolate;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;min-height:200px;overflow:hidden}
-.lenny-stage::before{content:"";position:absolute;z-index:-1;inset:5% 4% -21% 6%;background:repeating-radial-gradient(circle at 50% 63%,transparent 0 21px,#8fb1ff35 22px 23px,transparent 24px 43px);mask-image:radial-gradient(ellipse,#000 30%,transparent 73%)}
-.lenny-stage img{display:block;width:min(95%,255px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 14px #0b102e85)}
 .bottom-grid .lenny-insight div{display:block}
-.bottom-grid .lenny-stage{align-items:center}
 .padded h3{margin-top:12px}
 .padded .primary{margin-top:14px}
 .footer{border-top:1px solid var(--line);margin-top:24px;padding:14px 0;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}
@@ -194,11 +190,8 @@ tbody th small{display:block;font-weight:450}
   .hero-actions button{font-size:12px;padding:8px}
   .market-grid,.bottom-grid,.scenario-grid{grid-template-columns:1fr}
   .market-photo{height:127px}
-  .lenny{grid-template-columns:1fr}
-  .lenny-copy{padding:15px 15px 0}
+  .lenny-copy{padding:15px}
   .lenny-insight div,.bottom-grid .lenny-insight div{display:block}
-  .lenny-stage{min-height:0;max-height:175px}
-  .lenny-stage img{width:166px}
   .section-head,.view-head,.brief .panel-head{align-items:flex-start;flex-direction:column}
   .section-head .count{display:none}
   .metric-grid{gap:5px}
