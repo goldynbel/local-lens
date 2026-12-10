@@ -40,7 +40,7 @@ p,small{color:var(--muted)}
 .hero-copy{padding:34px 39px;z-index:1}
 .eyebrow{display:inline-flex;align-items:center;color:#adc0ff;font-size:11px;letter-spacing:.14em;font-weight:800}
 .eyebrow i{box-shadow:0 0 10px #9ab0ff}
-.hero h1,.view-head h1{font-size:clamp(44px,5.25vw,85px);font-weight:900;line-height:.98;letter-spacing:-.075em;margin:13px 0 14px}
+.hero h1,.view-head h1{font-size:clamp(44px,5.25vw,85px);font-weight:900;line-height:.98;letter-spacing:-.055em;margin:13px 0 14px}
 .hero h1 em{color:#90aaff;font-style:normal}
 .hero p{max-width:450px;color:#bccbed;font-size:16px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
@@ -153,6 +153,7 @@ tbody th small{display:block;font-weight:450}
 .rules svg{display:inline-block;vertical-align:text-bottom;margin-right:4px}
 .rules p{margin-top:9px}
 .brief-content{padding:14px 18px 17px}
+.manual-summary{width:100%;min-height:170px;margin-top:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
 .brief-content h3{margin:12px 0 4px}
 .actions{list-style:decimal;padding-left:23px}
 .actions li{padding:5px 0 5px 3px;color:#b8c7ff}

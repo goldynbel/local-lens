@@ -47,6 +47,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   const [marketId, setMarketId] = useState(data.markets[0].id);
   const [scenarioId, setScenarioId] = useState<string>();
   const [copy, setCopy] = useState("");
+  const [manualSummary, setManualSummary] = useState("");
   const market = data.markets.find(item => item.id === marketId)!;
   const requirements = data.requirements.filter(row => row.market_id === marketId);
   const dependencies = data.dependencies.filter(row => row.market_id === marketId);
@@ -54,8 +55,8 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   const scenario = scenarios.find(row => row.id === scenarioId);
   const result = assess(requirements, dependencies, scenario);
   const baseline = assess(requirements, dependencies);
-  const selectMarket = (id: string) => { setMarketId(id); setScenarioId(undefined); setCopy(""); };
-  const navigate = (next: View) => { setView(next); setCopy(""); window.scrollTo({ top: 0, behavior: "instant" }); };
+  const selectMarket = (id: string) => { setMarketId(id); setScenarioId(undefined); setCopy(""); setManualSummary(""); };
+  const navigate = (next: View) => { setView(next); setCopy(""); setManualSummary(""); window.scrollTo({ top: 0, behavior: "instant" }); };
   const focusMarkets = () => document.getElementById("markets")?.scrollIntoView({ behavior: "smooth" });
 
   const copyBrief = async () => {
@@ -75,9 +76,11 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
     ].join("\n");
     try {
       await navigator.clipboard.writeText(summary);
+      setManualSummary("");
       setCopy("Summary copied.");
     } catch {
-      setCopy("Clipboard unavailable. Select and copy the brief below.");
+      setManualSummary(summary);
+      setCopy("Clipboard unavailable. Select and copy the summary below.");
     }
   };
 
@@ -146,7 +149,9 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
           {view === "brief" && <>
             <div className="metric-grid"><Metric label="Original readiness" value={`${result.original}%`} detail="Baseline assessment" Icon={BarChart3} /><Metric label="Revised readiness" value={`${result.revised}%`} detail={`${result.delta} percentage points`} Icon={Activity} /><Metric label="Recommendation" value={result.recommendation} detail={`${result.blockers.length} critical blockers`} Icon={Target} /></div>
             <section className="panel brief"><div className="panel-head"><div><span className="eyebrow">SIMULATED LAUNCH ASSESSMENT</span><h2>{market.name} · {scenario?.title ?? "Baseline assessment"}</h2></div><button className="primary" onClick={copyBrief}><Clipboard size={16} /> Copy summary</button></div>
-              <div className="brief-content"><p role="status">{copy}</p><h3>Affected departments</h3><p>{result.departments.join(" · ") || "No disruption applied."}</p>
+              <div className="brief-content"><p role="status">{copy}</p>
+                {manualSummary && <textarea className="manual-summary" aria-label="Plain text summary" readOnly value={manualSummary} onFocus={event => event.currentTarget.select()} />}
+                <h3>Affected departments</h3><p>{result.departments.join(" · ") || "No disruption applied."}</p>
                 <h3>Critical blockers</h3><p>{result.blockers.map(row => row.title).join(" · ") || "No critical blockers."}</p>
                 <h3>Commercial implications</h3><ul>{(scenario ? result.affected : result.actions).map(row => <li key={row.id}><strong>{row.department} · {statusLabel[result.statuses.get(row.id)!]}</strong> {row.consequence}</li>)}</ul>
                 <h3>Prioritized recommended actions</h3><ActionList items={result.actions} />
