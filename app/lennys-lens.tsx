@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Target } from "lucide-react";
 import { statusLabel, type Assessment, type Requirement, type Scenario } from "../lib/simulation";
 
@@ -46,6 +47,9 @@ export default function LennysLens({ marketName, requirements, result, scenario,
           <div><dt>Next move</dt><dd>{isBrief && <strong>{result.recommendation}. </strong>}{action}</dd></div>
         </dl>
       </div>
+    </div>
+    <div className="lenny-stage">
+      <Image src="/lenny/mascot.webp" alt="Lenny, a cartoon magnifying glass in a bucket hat, gloves, and sneakers" width={540} height={540} unoptimized />
     </div>
   </aside>;
 }

@@ -90,7 +90,7 @@ p,small{color:var(--muted)}
 .text-button{color:#b2c3ff;padding:5px 0}
 .padded{padding:17px 19px}
 .padded p{font-size:14px}
-.lenny{margin-top:17px;border-color:#3a5190;background:linear-gradient(110deg,#14223e 5%,#16284c 64%,#244699)}
+.lenny{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,28%);margin-top:17px;border-color:#3a5190;background:linear-gradient(110deg,#14223e 5%,#16284c 64%,#244699)}
 .bottom-grid .lenny{margin-top:0}
 .lenny-copy{padding:19px 23px}
 .lenny-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -102,6 +102,8 @@ p,small{color:var(--muted)}
 .lenny-insight div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px}
 .lenny-insight dt{color:#b9caff;font-size:12px;font-weight:730}
 .lenny-insight dd{color:#edf2ff;font-size:14px;line-height:1.4}
+.lenny-stage{display:grid;place-items:center;padding:8px 12px 8px 0;background:repeating-radial-gradient(circle,#86a5ff19 0 1px,transparent 2px 25px)}
+.lenny-stage img{width:min(100%,220px);height:auto;filter:drop-shadow(0 6px 9px #080f2a99)}
 .bottom-grid .lenny-insight div{display:block}
 .padded h3{margin-top:12px}
 .padded .primary{margin-top:14px}
@@ -191,6 +193,9 @@ tbody th small{display:block;font-weight:450}
   .market-grid,.bottom-grid,.scenario-grid{grid-template-columns:1fr}
   .market-photo{height:127px}
   .lenny-copy{padding:15px}
+  .lenny{grid-template-columns:1fr}
+  .lenny-stage{padding:0 8px 8px}
+  .lenny-stage img{width:165px}
   .lenny-insight div,.bottom-grid .lenny-insight div{display:block}
   .section-head,.view-head,.brief .panel-head{align-items:flex-start;flex-direction:column}
   .section-head .count{display:none}
