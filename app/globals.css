@@ -83,23 +83,30 @@ p,small{color:var(--muted)}
 .market-action{font-size:13px;line-height:1.4;min-height:2.8em}
 .market-link{margin-top:8px;border-top:1px solid var(--line);color:#b2c3ff;text-align:left;padding:11px 0;font-weight:720;font-size:13px}
 .market-link:hover,.text-button:hover{color:white}
-.bottom-grid{display:grid;grid-template-columns:1.28fr 1fr;gap:15px;margin-top:17px}
-.feature{display:flex;align-items:flex-start;gap:15px;padding:20px}
+.bottom-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.15fr);gap:15px;margin-top:17px}
+.feature{display:flex;align-items:flex-start;gap:15px;margin-top:17px;padding:20px}
 .feature-icon{background:#213260;border:1px solid #354a80;border-radius:10px;color:#a0b4ff;padding:10px}
 .feature p{margin:4px 0 8px}
 .text-button{color:#b2c3ff;padding:5px 0}
-.lenny,.padded{padding:17px 19px}
-.lenny-heading{display:flex;align-items:center;gap:11px;margin-bottom:11px}
-.lenny-heading h2{font-size:17px;line-height:1.2}
-.lenny-heading p{font-size:12px}
-.lenny-heading>svg{color:#a2b6ff;margin-left:auto}
-.lenny-face{position:relative;width:39px;height:39px;background:linear-gradient(135deg,#455fb5,#25366f);border:1px solid #7c99fa;border-radius:12px;flex:none}
-.lenny-face i{position:absolute;top:12px;left:10px;width:5px;height:6px;border-radius:4px;background:#e6edff;box-shadow:0 0 7px #adcbff}
-.lenny-face i:nth-child(2){left:23px}
-.lenny-face b{position:absolute;top:20px;left:13px;width:12px;height:7px;border-bottom:2px solid #e6edff;border-radius:0 0 8px 8px}
-.lenny-action{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
-.lenny-action strong{color:#b9c9ff;font-size:13px}
-.lenny p,.padded p{font-size:14px}
+.padded{padding:17px 19px}
+.padded p{font-size:14px}
+.lenny{display:grid;grid-template-columns:minmax(0,1fr) minmax(186px,29%);margin-top:17px;border-color:#3a5190;background:linear-gradient(110deg,#14223e 5%,#16284c 64%,#244699)}
+.bottom-grid .lenny{margin-top:0}
+.lenny-copy{padding:19px 0 19px 23px}
+.lenny-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lenny-heading svg{color:#adbfff;flex:none}
+.lenny-heading h2{font-size:16px;letter-spacing:0;color:#e8eeff}
+.lenny-heading span{border-left:1px solid #5870ab;padding-left:8px;color:#b8c8f0;font-size:12px}
+.lenny-line{margin:8px 0 10px;color:#fff2d4;font-size:clamp(20px,2.5vw,31px);font-weight:840;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+.lenny-insight{display:grid;gap:6px}
+.lenny-insight div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px}
+.lenny-insight dt{color:#b9caff;font-size:12px;font-weight:730}
+.lenny-insight dd{color:#edf2ff;font-size:14px;line-height:1.4}
+.lenny-stage{position:relative;isolation:isolate;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;min-height:200px;overflow:hidden}
+.lenny-stage::before{content:"";position:absolute;z-index:-1;inset:5% 4% -21% 6%;background:repeating-radial-gradient(circle at 50% 63%,transparent 0 21px,#8fb1ff35 22px 23px,transparent 24px 43px);mask-image:radial-gradient(ellipse,#000 30%,transparent 73%)}
+.lenny-stage img{display:block;width:min(95%,255px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 14px #0b102e85)}
+.bottom-grid .lenny-insight div{display:block}
+.bottom-grid .lenny-stage{align-items:center}
 .padded h3{margin-top:12px}
 .padded .primary{margin-top:14px}
 .footer{border-top:1px solid var(--line);margin-top:24px;padding:14px 0;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}
@@ -164,6 +171,8 @@ tbody th small{display:block;font-weight:450}
   .content,.topbar{padding-left:22px;padding-right:22px}
   .hero-copy{padding:30px}
   .market-grid{gap:10px}
+  .bottom-grid{grid-template-columns:1fr}
+  .bottom-grid .lenny-insight div{display:grid}
 }
 @media(max-width:800px){
   .shell{display:block}
@@ -185,6 +194,11 @@ tbody th small{display:block;font-weight:450}
   .hero-actions button{font-size:12px;padding:8px}
   .market-grid,.bottom-grid,.scenario-grid{grid-template-columns:1fr}
   .market-photo{height:127px}
+  .lenny{grid-template-columns:1fr}
+  .lenny-copy{padding:15px 15px 0}
+  .lenny-insight div,.bottom-grid .lenny-insight div{display:block}
+  .lenny-stage{min-height:0;max-height:175px}
+  .lenny-stage img{width:166px}
   .section-head,.view-head,.brief .panel-head{align-items:flex-start;flex-direction:column}
   .section-head .count{display:none}
   .metric-grid{gap:5px}

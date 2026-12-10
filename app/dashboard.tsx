@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, BarChart3, ChevronDown, CircleHelp, Clipboard, FlaskConical, Globe2, House, Layers3, Network, Radio, RotateCcw, ShieldAlert, Sparkles, Target, Users } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, BarChart3, ChevronDown, CircleHelp, Clipboard, FlaskConical, Globe2, House, Layers3, Network, Radio, RotateCcw, ShieldAlert, Target, Users } from "lucide-react";
 import DependencyGraph from "./dependency-graph";
-import { assess, statusLabel, type Assessment, type Dataset, type Requirement, type Scenario, type Status } from "../lib/simulation";
+import LennysLens from "./lennys-lens";
+import { assess, statusLabel, type Dataset, type Requirement, type Status } from "../lib/simulation";
 
 const tabs = [
   { id: "command", title: "Command Center", Icon: House },
@@ -15,19 +16,6 @@ type View = typeof tabs[number]["id"];
 
 function Badge({ status }: { status: Status }) {
   return <span className={`status ${status}`}><i />{statusLabel[status]}</span>;
-}
-
-function Lenny({ result, scenario }: { result: Assessment; scenario?: Scenario }) {
-  const priority = result.actions[0];
-  const downstream = [...result.activeEdges].sort((a, b) =>
-    Number(b.source_id === scenario?.origin_id) - Number(a.source_id === scenario?.origin_id) ||
-    Number(b.impact === "blocked") - Number(a.impact === "blocked")
-  )[0];
-  return <aside className="panel lenny">
-    <div className="lenny-heading"><div className="lenny-face" aria-hidden="true"><i /><i /><b /></div><div><h2>Lenny</h2><p>Intelligence companion</p></div><Sparkles size={16} /></div>
-    <p>{downstream ? downstream.reason : priority ? `${priority.title} needs attention. ${priority.consequence}` : "Every requirement is ready. Monitor dependencies as commitments become binding."}</p>
-    {priority && <div className="lenny-action"><strong>Next move</strong><p>{priority.action}</p></div>}
-  </aside>;
 }
 
 function Rules() {
@@ -104,6 +92,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
               <div className="hero-actions"><button className="primary" onClick={() => navigate("domino")}><Network size={17} /> Open Market Domino <ArrowRight size={16} /></button><button className="secondary" onClick={focusMarkets}>Explore markets <ArrowDownRight size={16} /></button></div>
             </div>
           </section>
+          <LennysLens marketName={market.name} requirements={requirements} result={baseline} />
           <section className="markets" id="markets">
             <div className="section-head"><div><h2>Expansion markets</h2><p>Compare baseline readiness and investigate the risks behind each score.</p></div><span className="count"><Globe2 size={15} /> {data.markets.length} markets</span></div>
             <div className="market-grid">{data.markets.map(item => {
@@ -119,10 +108,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
               </article>;
             })}</div>
           </section>
-          <div className="bottom-grid">
-            <section className="panel feature"><span className="feature-icon"><Network size={25} /></span><div><h2>Market Domino</h2><p>See how one disruption changes the launch plan across departments.</p><button className="text-button" onClick={() => navigate("domino")}>Run a scenario <ArrowRight size={16} /></button></div></section>
-            <Lenny result={baseline} />
-          </div>
+          <section className="panel feature"><span className="feature-icon"><Network size={25} /></span><div><h2>Market Domino</h2><p>See how one disruption changes the launch plan across departments.</p><button className="text-button" onClick={() => navigate("domino")}>Run a scenario <ArrowRight size={16} /></button></div></section>
         </> : <>
           <div className="view-head"><div><span className="eyebrow">{market.country} · IRON ATLAS FIGHT LEAGUE</span><h1>{tabs.find(tab => tab.id === view)?.title}</h1>
             <p>{view === "profile" ? market.note : view === "domino" ? "Stress-test the dependencies behind your launch decision." : "Turn the assessment into a launch decision and an action plan."}</p></div>
@@ -133,7 +119,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
             <section className="panel requirements"><div className="panel-head"><div><h2>Commercial requirements</h2><p>{requirements.length} requirements across {new Set(requirements.map(row => row.department)).size} functions</p></div><button className="secondary" onClick={() => navigate("domino")}>Simulate disruption <ArrowRight size={16} /></button></div>
               <div className="table-scroll"><table><thead><tr><th>Requirement</th><th>Department</th><th>Status</th><th>Potential consequence</th></tr></thead><tbody>{requirements.map(row => <tr key={row.id}><th scope="row">{row.title}{row.critical && <small>Critical · Weight {row.weight}</small>}</th><td>{row.department}</td><td><Badge status={result.statuses.get(row.id)!} /></td><td>{row.consequence}</td></tr>)}</tbody></table></div>
             </section>
-            <div className="bottom-grid"><section className="panel padded"><h2>Recommended actions</h2><ActionList items={result.actions.slice(0, 3)} /></section><Lenny result={result} scenario={scenario} /></div><Rules />
+            <div className="bottom-grid"><section className="panel padded"><h2>Recommended actions</h2><ActionList items={result.actions.slice(0, 3)} /></section><LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} /></div><Rules />
           </>}
           {view === "domino" && <>
             <section className="panel scenario-panel"><div className="panel-head"><div><h2>Choose a disruption</h2><p>{scenario ? scenario.description : "Select a scenario to run the simulation."}</p></div><button className="secondary" disabled={!scenario} onClick={() => setScenarioId(undefined)}><RotateCcw size={15} /> Reset</button></div>
@@ -144,7 +130,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
             </section>
             <div className="metric-grid" aria-live="polite"><Metric label="Market readiness" value={`${result.revised}%`} detail={scenario ? `${result.original}% baseline · ${result.delta} pts` : "Baseline assessment"} Icon={BarChart3} /><Metric label="Departments affected" value={result.departments.length} detail={scenario ? `${result.changed.length} status changes` : "No disruption selected"} Icon={Users} /><Metric label="Critical blockers" value={result.blockers.length} detail={result.recommendation} Icon={ShieldAlert} /></div>
             <DependencyGraph key={`${marketId}/${scenarioId ?? "baseline"}`} requirements={requirements} dependencies={dependencies} scenario={scenario} result={result} />
-            <div className="bottom-grid"><section className="panel padded"><h2>Commercial impact</h2><p>{result.departments.length ? result.departments.join(" · ") : "No departments affected by a scenario."}</p><h3>Critical blockers</h3><p>{result.blockers.map(row => row.title).join(" · ") || "No critical blockers."}</p><button className="primary" onClick={() => navigate("brief")}>View executive brief <ArrowRight size={16} /></button></section><Lenny result={result} scenario={scenario} /></div><Rules />
+            <div className="bottom-grid"><section className="panel padded"><h2>Commercial impact</h2><p>{result.departments.length ? result.departments.join(" · ") : "No departments affected by a scenario."}</p><h3>Critical blockers</h3><p>{result.blockers.map(row => row.title).join(" · ") || "No critical blockers."}</p><button className="primary" onClick={() => navigate("brief")}>View executive brief <ArrowRight size={16} /></button></section><LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} /></div><Rules />
           </>}
           {view === "brief" && <>
             <div className="metric-grid"><Metric label="Original readiness" value={`${result.original}%`} detail="Baseline assessment" Icon={BarChart3} /><Metric label="Revised readiness" value={`${result.revised}%`} detail={`${result.delta} percentage points`} Icon={Activity} /><Metric label="Recommendation" value={result.recommendation} detail={`${result.blockers.length} critical blockers`} Icon={Target} /></div>
@@ -156,7 +142,9 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
                 <h3>Commercial implications</h3><ul>{(scenario ? result.affected : result.actions).map(row => <li key={row.id}><strong>{row.department} · {statusLabel[result.statuses.get(row.id)!]}</strong> {row.consequence}</li>)}</ul>
                 <h3>Prioritized recommended actions</h3><ActionList items={result.actions} />
               </div>
-            </section><Rules />
+            </section>
+            <LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} isBrief />
+            <Rules />
           </>}
         </>}
         <footer className="footer"><span>LOCAL LENS</span><span>Fictional organization and simulated market intelligence</span></footer>
