@@ -1,0 +1,718 @@
+{
+  "markets": [
+    {
+      "id": "london",
+      "name": "London",
+      "country": "United Kingdom",
+      "code": "GBR",
+      "position": 0,
+      "note": "Established combat sports audience, with delivery deadlines driving launch risk."
+    },
+    {
+      "id": "sao-paulo",
+      "name": "São Paulo",
+      "country": "Brazil",
+      "code": "BRA",
+      "position": 1,
+      "note": "Strong local fight culture, with late-stage commercial and operational dependencies."
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "country": "Japan",
+      "code": "JPN",
+      "position": 2,
+      "note": "Promising audience fit, with localization and partner approvals still in progress."
+    }
+  ],
+  "requirements": [
+    {
+      "market_id": "london",
+      "id": "feed",
+      "position": 0,
+      "title": "Broadcast feed certification",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A rejected feed can invalidate the delivery schedule.",
+      "action": "Book a backup encoder and run a witness test."
+    },
+    {
+      "market_id": "london",
+      "id": "rights",
+      "position": 1,
+      "title": "Territory distribution agreement",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "Loss of carriage removes the contracted route to local viewers.",
+      "action": "Secure a replacement carriage option with confirmed inventory."
+    },
+    {
+      "market_id": "london",
+      "id": "insight",
+      "position": 2,
+      "title": "Local audience validation",
+      "department": "Audience intelligence",
+      "weight": 2,
+      "critical": false,
+      "status": "ready",
+      "consequence": "Unvalidated reach weakens the media forecast.",
+      "action": "Validate reach with a local audience panel."
+    },
+    {
+      "market_id": "london",
+      "id": "campaign",
+      "position": 3,
+      "title": "Localized launch campaign",
+      "department": "Marketing",
+      "weight": 3,
+      "critical": false,
+      "status": "ready",
+      "consequence": "Paid placements may lose their tune-in messaging.",
+      "action": "Prepare flexible creative and freeze nonrefundable media buys."
+    },
+    {
+      "market_id": "london",
+      "id": "sponsor",
+      "position": 4,
+      "title": "Sponsor inventory approval",
+      "department": "Commercial partnerships",
+      "weight": 4,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Promised on-air or athlete inventory may become undeliverable.",
+      "action": "Renegotiate sponsor deliverables and document make-good options."
+    },
+    {
+      "market_id": "london",
+      "id": "athlete",
+      "position": 5,
+      "title": "Headline athlete clearance",
+      "department": "Talent",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A missing headliner can force a card change.",
+      "action": "Confirm a qualified alternate and obtain written clearance."
+    },
+    {
+      "market_id": "london",
+      "id": "run",
+      "position": 6,
+      "title": "Venue and production runbook",
+      "department": "Operations",
+      "weight": 4,
+      "critical": false,
+      "status": "ready",
+      "consequence": "Late production changes increase staffing and delivery exposure.",
+      "action": "Reconfirm crew calls and the technical run of show."
+    },
+    {
+      "market_id": "london",
+      "id": "tickets",
+      "position": 7,
+      "title": "Ticket launch authorization",
+      "department": "Ticketing",
+      "weight": 3,
+      "critical": false,
+      "status": "ready",
+      "consequence": "A changed card or venue plan can delay on-sale and trigger refunds.",
+      "action": "Gate on-sale and prepare customer communications."
+    },
+    {
+      "market_id": "london",
+      "id": "finance",
+      "position": 8,
+      "title": "Event budget sign-off",
+      "department": "Finance",
+      "weight": 5,
+      "critical": true,
+      "status": "at_risk",
+      "consequence": "Media, sponsor or ticket losses can erode the event margin.",
+      "action": "Reforecast cash flow and obtain a revised spending decision."
+    },
+    {
+      "market_id": "london",
+      "id": "reserve",
+      "position": 9,
+      "title": "Contingency reserve",
+      "department": "Finance",
+      "weight": 2,
+      "critical": false,
+      "status": "ready",
+      "consequence": "A thin reserve leaves fewer options for late changes.",
+      "action": "Ring-fence funds for replacement suppliers and talent."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "feed",
+      "position": 0,
+      "title": "Broadcast feed certification",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A rejected feed can invalidate the delivery schedule.",
+      "action": "Book a backup encoder and run a witness test."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "rights",
+      "position": 1,
+      "title": "Territory distribution agreement",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "Loss of carriage removes the contracted route to local viewers.",
+      "action": "Secure a replacement carriage option with confirmed inventory."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "insight",
+      "position": 2,
+      "title": "Local audience validation",
+      "department": "Audience intelligence",
+      "weight": 2,
+      "critical": false,
+      "status": "ready",
+      "consequence": "Unvalidated reach weakens the media forecast.",
+      "action": "Validate reach with a local audience panel."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "campaign",
+      "position": 3,
+      "title": "Localized launch campaign",
+      "department": "Marketing",
+      "weight": 3,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Paid placements may lose their tune-in messaging.",
+      "action": "Prepare flexible creative and freeze nonrefundable media buys."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "sponsor",
+      "position": 4,
+      "title": "Sponsor inventory approval",
+      "department": "Commercial partnerships",
+      "weight": 4,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Promised on-air or athlete inventory may become undeliverable.",
+      "action": "Renegotiate sponsor deliverables and document make-good options."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "athlete",
+      "position": 5,
+      "title": "Headline athlete clearance",
+      "department": "Talent",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A missing headliner can force a card change.",
+      "action": "Confirm a qualified alternate and obtain written clearance."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "run",
+      "position": 6,
+      "title": "Venue and production runbook",
+      "department": "Operations",
+      "weight": 4,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Late production changes increase staffing and delivery exposure.",
+      "action": "Reconfirm crew calls and the technical run of show."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "tickets",
+      "position": 7,
+      "title": "Ticket launch authorization",
+      "department": "Ticketing",
+      "weight": 3,
+      "critical": false,
+      "status": "ready",
+      "consequence": "A changed card or venue plan can delay on-sale and trigger refunds.",
+      "action": "Gate on-sale and prepare customer communications."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "finance",
+      "position": 8,
+      "title": "Event budget sign-off",
+      "department": "Finance",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "Media, sponsor or ticket losses can erode the event margin.",
+      "action": "Reforecast cash flow and obtain a revised spending decision."
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "reserve",
+      "position": 9,
+      "title": "Contingency reserve",
+      "department": "Finance",
+      "weight": 2,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "A thin reserve leaves fewer options for late changes.",
+      "action": "Ring-fence funds for replacement suppliers and talent."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "feed",
+      "position": 0,
+      "title": "Broadcast feed certification",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A rejected feed can invalidate the delivery schedule.",
+      "action": "Book a backup encoder and run a witness test."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "rights",
+      "position": 1,
+      "title": "Territory distribution agreement",
+      "department": "Broadcast and distribution",
+      "weight": 5,
+      "critical": true,
+      "status": "at_risk",
+      "consequence": "Loss of carriage removes the contracted route to local viewers.",
+      "action": "Secure a replacement carriage option with confirmed inventory."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "insight",
+      "position": 2,
+      "title": "Local audience validation",
+      "department": "Audience intelligence",
+      "weight": 2,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Unvalidated reach weakens the media forecast.",
+      "action": "Validate reach with a local audience panel."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "campaign",
+      "position": 3,
+      "title": "Localized launch campaign",
+      "department": "Marketing",
+      "weight": 3,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Paid placements may lose their tune-in messaging.",
+      "action": "Prepare flexible creative and freeze nonrefundable media buys."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "sponsor",
+      "position": 4,
+      "title": "Sponsor inventory approval",
+      "department": "Commercial partnerships",
+      "weight": 4,
+      "critical": false,
+      "status": "ready",
+      "consequence": "Promised on-air or athlete inventory may become undeliverable.",
+      "action": "Renegotiate sponsor deliverables and document make-good options."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "athlete",
+      "position": 5,
+      "title": "Headline athlete clearance",
+      "department": "Talent",
+      "weight": 5,
+      "critical": true,
+      "status": "ready",
+      "consequence": "A missing headliner can force a card change.",
+      "action": "Confirm a qualified alternate and obtain written clearance."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "run",
+      "position": 6,
+      "title": "Venue and production runbook",
+      "department": "Operations",
+      "weight": 4,
+      "critical": false,
+      "status": "at_risk",
+      "consequence": "Late production changes increase staffing and delivery exposure.",
+      "action": "Reconfirm crew calls and the technical run of show."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "tickets",
+      "position": 7,
+      "title": "Ticket launch authorization",
+      "department": "Ticketing",
+      "weight": 3,
+      "critical": false,
+      "status": "ready",
+      "consequence": "A changed card or venue plan can delay on-sale and trigger refunds.",
+      "action": "Gate on-sale and prepare customer communications."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "finance",
+      "position": 8,
+      "title": "Event budget sign-off",
+      "department": "Finance",
+      "weight": 5,
+      "critical": true,
+      "status": "at_risk",
+      "consequence": "Media, sponsor or ticket losses can erode the event margin.",
+      "action": "Reforecast cash flow and obtain a revised spending decision."
+    },
+    {
+      "market_id": "tokyo",
+      "id": "reserve",
+      "position": 9,
+      "title": "Contingency reserve",
+      "department": "Finance",
+      "weight": 2,
+      "critical": false,
+      "status": "blocked",
+      "consequence": "A thin reserve leaves fewer options for late changes.",
+      "action": "Ring-fence funds for replacement suppliers and talent."
+    }
+  ],
+  "dependencies": [
+    {
+      "market_id": "london",
+      "source_id": "feed",
+      "target_id": "rights",
+      "impact": "blocked",
+      "reason": "The partner cannot carry an uncertified feed."
+    },
+    {
+      "market_id": "london",
+      "source_id": "feed",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "Production needs revised technical checks."
+    },
+    {
+      "market_id": "london",
+      "source_id": "rights",
+      "target_id": "campaign",
+      "impact": "at_risk",
+      "reason": "Tune-in messaging must be updated."
+    },
+    {
+      "market_id": "london",
+      "source_id": "rights",
+      "target_id": "sponsor",
+      "impact": "blocked",
+      "reason": "Contracted broadcast inventory loses its placement."
+    },
+    {
+      "market_id": "london",
+      "source_id": "rights",
+      "target_id": "insight",
+      "impact": "at_risk",
+      "reason": "The partner’s audience data is no longer available."
+    },
+    {
+      "market_id": "london",
+      "source_id": "athlete",
+      "target_id": "campaign",
+      "impact": "blocked",
+      "reason": "Headline creative needs replacement."
+    },
+    {
+      "market_id": "london",
+      "source_id": "athlete",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "The fight card change affects staffing and scheduling."
+    },
+    {
+      "market_id": "london",
+      "source_id": "athlete",
+      "target_id": "sponsor",
+      "impact": "at_risk",
+      "reason": "Athlete-linked sponsor assets need replacement."
+    },
+    {
+      "market_id": "london",
+      "source_id": "campaign",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Customer acquisition and launch messaging are disrupted."
+    },
+    {
+      "market_id": "london",
+      "source_id": "run",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Ticketing depends on a confirmed event plan."
+    },
+    {
+      "market_id": "london",
+      "source_id": "sponsor",
+      "target_id": "finance",
+      "impact": "blocked",
+      "reason": "The budget depends on sponsor revenue being deliverable."
+    },
+    {
+      "market_id": "london",
+      "source_id": "tickets",
+      "target_id": "finance",
+      "impact": "at_risk",
+      "reason": "On-sale delays put projected receipts at risk."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "feed",
+      "target_id": "rights",
+      "impact": "blocked",
+      "reason": "The partner cannot carry an uncertified feed."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "feed",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "Production needs revised technical checks."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "rights",
+      "target_id": "campaign",
+      "impact": "at_risk",
+      "reason": "Tune-in messaging must be updated."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "rights",
+      "target_id": "sponsor",
+      "impact": "blocked",
+      "reason": "Contracted broadcast inventory loses its placement."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "rights",
+      "target_id": "insight",
+      "impact": "at_risk",
+      "reason": "The partner’s audience data is no longer available."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "athlete",
+      "target_id": "campaign",
+      "impact": "blocked",
+      "reason": "Headline creative needs replacement."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "athlete",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "The fight card change affects staffing and scheduling."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "athlete",
+      "target_id": "sponsor",
+      "impact": "at_risk",
+      "reason": "Athlete-linked sponsor assets need replacement."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "campaign",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Customer acquisition and launch messaging are disrupted."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "run",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Ticketing depends on a confirmed event plan."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "sponsor",
+      "target_id": "finance",
+      "impact": "blocked",
+      "reason": "The budget depends on sponsor revenue being deliverable."
+    },
+    {
+      "market_id": "sao-paulo",
+      "source_id": "tickets",
+      "target_id": "finance",
+      "impact": "at_risk",
+      "reason": "On-sale delays put projected receipts at risk."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "feed",
+      "target_id": "rights",
+      "impact": "blocked",
+      "reason": "The partner cannot carry an uncertified feed."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "feed",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "Production needs revised technical checks."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "rights",
+      "target_id": "campaign",
+      "impact": "at_risk",
+      "reason": "Tune-in messaging must be updated."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "rights",
+      "target_id": "sponsor",
+      "impact": "blocked",
+      "reason": "Contracted broadcast inventory loses its placement."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "rights",
+      "target_id": "insight",
+      "impact": "at_risk",
+      "reason": "The partner’s audience data is no longer available."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "athlete",
+      "target_id": "campaign",
+      "impact": "blocked",
+      "reason": "Headline creative needs replacement."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "athlete",
+      "target_id": "run",
+      "impact": "at_risk",
+      "reason": "The fight card change affects staffing and scheduling."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "athlete",
+      "target_id": "sponsor",
+      "impact": "at_risk",
+      "reason": "Athlete-linked sponsor assets need replacement."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "campaign",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Customer acquisition and launch messaging are disrupted."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "run",
+      "target_id": "tickets",
+      "impact": "at_risk",
+      "reason": "Ticketing depends on a confirmed event plan."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "sponsor",
+      "target_id": "finance",
+      "impact": "blocked",
+      "reason": "The budget depends on sponsor revenue being deliverable."
+    },
+    {
+      "market_id": "tokyo",
+      "source_id": "tickets",
+      "target_id": "finance",
+      "impact": "at_risk",
+      "reason": "On-sale delays put projected receipts at risk."
+    }
+  ],
+  "scenarios": [
+    {
+      "market_id": "london",
+      "id": "broadcast",
+      "title": "Broadcast technical rejection",
+      "origin_id": "feed",
+      "description": "The delivery test fails before the distribution deadline.",
+      "position": 0
+    },
+    {
+      "market_id": "london",
+      "id": "distribution",
+      "title": "Distribution partner withdrawal",
+      "origin_id": "rights",
+      "description": "The contracted partner exits before the launch window.",
+      "position": 1
+    },
+    {
+      "market_id": "london",
+      "id": "talent",
+      "title": "Athlete unavailability",
+      "origin_id": "athlete",
+      "description": "The headline athlete becomes unavailable before event week.",
+      "position": 2
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "broadcast",
+      "title": "Broadcast technical rejection",
+      "origin_id": "feed",
+      "description": "The delivery test fails before the distribution deadline.",
+      "position": 0
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "distribution",
+      "title": "Distribution partner withdrawal",
+      "origin_id": "rights",
+      "description": "The contracted partner exits before the launch window.",
+      "position": 1
+    },
+    {
+      "market_id": "sao-paulo",
+      "id": "talent",
+      "title": "Athlete unavailability",
+      "origin_id": "athlete",
+      "description": "The headline athlete becomes unavailable before event week.",
+      "position": 2
+    },
+    {
+      "market_id": "tokyo",
+      "id": "broadcast",
+      "title": "Broadcast technical rejection",
+      "origin_id": "feed",
+      "description": "The delivery test fails before the distribution deadline.",
+      "position": 0
+    },
+    {
+      "market_id": "tokyo",
+      "id": "distribution",
+      "title": "Distribution partner withdrawal",
+      "origin_id": "rights",
+      "description": "The contracted partner exits before the launch window.",
+      "position": 1
+    },
+    {
+      "market_id": "tokyo",
+      "id": "talent",
+      "title": "Athlete unavailability",
+      "origin_id": "athlete",
+      "description": "The headline athlete becomes unavailable before event week.",
+      "position": 2
+    }
+  ]
+}
