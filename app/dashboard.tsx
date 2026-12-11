@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Building2, FileText, FlaskConical, Globe2, LayoutGrid, Network } from "lucide-react";
 import { pageLabels } from "../lib/display-labels";
-import { commercialAssetScenario, scenarioInputs } from "../lib/commercial-asset-scenario";
+import { commercialAssetScenario, isLondonFrameRateScenario, scenarioInputs } from "../lib/commercial-asset-scenario";
 import CommandCenter from "./command-center";
 import ExecutiveBrief from "./executive-brief";
 import MarketDomino from "./market-domino";
@@ -41,6 +41,8 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   const result = active ? assess(activeInputs.requirements, activeInputs.dependencies, active) : baseline;
   const graphInputs = active ? activeInputs : scenarioInputs(requirements, dependencies, selected);
   const recommendedInputs = scenarioInputs(requirements, dependencies, recommended);
+  const profileScenario = active ?? (isLondonFrameRateScenario(recommended) ? recommended : undefined);
+  const profileInputs = active ? activeInputs : scenarioInputs(requirements, dependencies, profileScenario);
   const portfolio = data.markets.map(item => ({ market: item, baseline: assess(data.requirements.filter(row => row.market_id === item.id), []) }));
 
   function selectMarket(id: string) {
@@ -79,7 +81,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   return <div className="shell">
     <header className="topbar">
       <button className="brand" aria-label="Local Lens Home" onClick={() => navigate("command")}><i className="slashes" aria-hidden="true" />LOCAL LENS</button>
-      <span className="tagline">See what breaks before you commit.</span>
+      <span className="tagline">See what breaks before you commit</span>
       <nav aria-label="Workspace">{tabs.map(({ id, title, Icon }) => <button key={id} onClick={() => navigate(id)} aria-current={view === id ? "page" : undefined}><Icon size={22} aria-hidden="true" />{title}</button>)}</nav>
     </header>
     <main className="content">
@@ -89,7 +91,8 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
         {view !== "command" && <label className="market-select"><Globe2 size={17} aria-hidden="true" /><span className="eyebrow">Market</span><select aria-label="Select Market" value={marketId} onChange={event => selectMarket(event.target.value)}>{data.markets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
       </div>
       {view === "command" && <CommandCenter market={market} portfolio={portfolio} {...recommendedInputs} baseline={baseline} recommended={recommended} runs={runs} onSelect={selectMarket} onProfile={() => navigate("profile")} onDomino={() => openDomino()} onRun={openRun} />}
-      {view === "profile" && <MarketProfile key={marketId} market={market} {...activeInputs} result={result} runs={runs} onRun={openRun} onDomino={openDomino} />}
+      {view === "profile" && <MarketProfile key={marketId} market={market} {...profileInputs} result={result} scenario={profileScenario} runs={runs} onRun={openRun}
+        onDomino={origin => openDomino(isLondonFrameRateScenario(profileScenario) && origin === profileScenario?.origin_id ? undefined : origin)} />}
       {view === "domino" && <MarketDomino market={market} {...graphInputs} scenarios={scenarios} selected={selected} active={active} baseline={baseline} result={result}
         onSelect={id => { setSelectedId(id); setActiveId(undefined); }} onActivate={activate} onReset={() => setActiveId(undefined)} onBrief={() => navigate("brief")} />}
       {view === "brief" && <ExecutiveBrief key={`${marketId}/${active?.id ?? "baseline"}`} market={market} result={result} scenario={active} requirements={activeInputs.requirements} />}

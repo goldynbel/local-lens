@@ -3,7 +3,7 @@ import { type Assessment, type Dependency, type Market, type Requirement, type S
 import DependencyGraph from "./dependency-graph";
 import { Badge, Decision, departmentInfo, Forward, Rules, Score, verdict } from "./intelligence-ui";
 import { pageLabels, statusLabels, titleCaseLabel } from "../lib/display-labels";
-import { isCommercialAssetFailure } from "../lib/commercial-asset-scenario";
+import { isCommercialAssetFailure, isLondonFrameRateScenario, londonFrameRate } from "../lib/commercial-asset-scenario";
 import LennysLens from "./lennys-lens";
 
 type Props = {
@@ -21,8 +21,10 @@ export default function MarketDomino({ market, requirements, dependencies, scena
   const activeTone = verdict(result).tone;
   const atRisk = other.filter(row => result.statuses.get(row.id) === "at_risk").length;
   const blocked = other.filter(row => result.statuses.get(row.id) === "blocked").length;
+  const frameRateScenario = isLondonFrameRateScenario(active ?? selected);
   const scenarioNote = origin ?
-    isCommercialAssetFailure(active) ?
+    frameRateScenario ? `${active?.description} ${origin.action}` :
+      isCommercialAssetFailure(active) ?
       `The feed remains certified, but commercial asset delivery is blocked. ${result.departments.length} departments are affected. ${origin.action}` :
       `${origin.title} is blocked by this simulated disruption. ${result.departments.length} departments are affected.` :
     selected?.description ?? "Choose a scenario to start.";
@@ -46,7 +48,8 @@ export default function MarketDomino({ market, requirements, dependencies, scena
           <div><span className="eyebrow">Recommendation</span><Decision result={result} /></div>
         </div>
       </section>
-      <LennysLens className="focus-panel domino-lens" role="The Strategist" pose={active && result.blockers.length ? "risk" : "strategist"} line="Small detail. Big consequences.">
+      <LennysLens className="focus-panel domino-lens" role="The Strategist" pose={active && result.blockers.length ? "risk" : "strategist"}
+        line={londonFrameRate.headline} intro={frameRateScenario ? londonFrameRate.insight : undefined}>
         <div className="stress-controls">
           <button className={active ? "secondary" : "primary"} onClick={onReset} disabled={!active}><RotateCcw size={17} /> Baseline</button>
           <button className="primary" onClick={onActivate} disabled={!selected || active?.id === selected.id}><Play size={17} /> Activate Stress Test</button>

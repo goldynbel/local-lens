@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Activity, ChevronRight, ClipboardCheck, FileSearch, GitBranch, List, Target, Users } from "lucide-react";
-import { type Assessment, type Dependency, type Market, type Requirement } from "../lib/simulation";
+import { type Assessment, type Dependency, type Market, type Requirement, type Scenario } from "../lib/simulation";
+import { isLondonFrameRateScenario, londonFrameRate } from "../lib/commercial-asset-scenario";
 import { ActivityRows, Badge, Decision, departmentInfo, downstreamDepths, Forward, Score, SectionTitle, type SessionRun } from "./intelligence-ui";
 import { pageLabels, statusLabels, titleCaseLabel } from "../lib/display-labels";
 import LennysLens from "./lennys-lens";
@@ -16,11 +17,11 @@ const tabs = [
 ] as const;
 
 type Props = {
-  market: Market; requirements: Requirement[]; dependencies: Dependency[]; result: Assessment;
+  market: Market; requirements: Requirement[]; dependencies: Dependency[]; result: Assessment; scenario?: Scenario;
   runs: SessionRun[]; onRun: (run: SessionRun) => void; onDomino: (origin: string) => void;
 };
 
-export default function MarketProfile({ market, requirements, dependencies, result, runs, onRun, onDomino }: Props) {
+export default function MarketProfile({ market, requirements, dependencies, result, scenario, runs, onRun, onDomino }: Props) {
   const [tab, setTab] = useState<typeof tabs[number]["id"]>("requirements");
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState(requirements[0].id);
@@ -33,6 +34,7 @@ export default function MarketProfile({ market, requirements, dependencies, resu
   const status = result.statuses.get(requirement.id) ?? requirement.status;
   const riskCount = [...result.statuses.values()].filter(value => value === "at_risk").length;
   const { Icon } = departmentInfo(requirement.department);
+  const frameRateRequirement = isLondonFrameRateScenario(scenario) && requirement.id === scenario?.origin_id;
 
   return <>
     <section className="signal-strip" aria-label="Market Overview"><span className="strip-title"><i className="slashes" />Market Overview</span><span><b>{market.name}</b></span><span><b>{result.revised}%</b> Readiness</span><span><b>{downstream.length}</b> Dependency Exposure</span><span><b>{result.blockers.length}</b> Critical Blockers</span><span><b>{riskCount}</b> {statusLabels.at_risk}</span></section>
@@ -59,15 +61,23 @@ export default function MarketProfile({ market, requirements, dependencies, resu
         {tab === "activity" && <section className="panel section-pad"><SectionTitle>Scenario Activity <span>— This Session</span></SectionTitle><ActivityRows runs={runs.filter(run => run.marketId === market.id)} onOpen={onRun} /></section>}
         <section className="panel profile-summary"><div><span className="eyebrow">Market Readiness</span><Score value={result.revised} /><Decision result={result} /></div><div><span className="eyebrow">Dependency Exposure</span><strong>{downstream.length}</strong><small>Downstream Requirements</small></div><div><span className="eyebrow">Key Takeaway</span><p>{requirement.consequence}</p></div></section>
       </div>
-      <LennysLens className="profile-lens focus-panel" role="The Analyst" pose={status === "ready" ? "analyst" : "risk"} line={status === "ready" ? "The details make the difference." : "Small detail. Big consequences."}>
+      <LennysLens className="profile-lens focus-panel" role="The Analyst" pose={status === "ready" ? "analyst" : "risk"}
+        line={frameRateRequirement ? londonFrameRate.headline : status === "ready" ? "The details make the difference" : "Small detail, big consequences"}
+        intro={frameRateRequirement ? londonFrameRate.insight : undefined}>
         <section className="inset requirement-inspector" key={requirement.id} aria-live="polite">
           <p className="eyebrow">Requirement Under the Lens</p>
           <div className="requirement-heading"><h3><Icon size={21} />{titleCaseLabel(requirement.title)}</h3>{requirement.critical && <span className="label-chip requirement-critical">Critical Requirement</span>}</div>
-          <div className="inspector-status"><div><small>Simulated Readiness</small><Badge status={status} /></div><div><small>Technical Specifications</small><strong>Not Recorded</strong></div></div>
+          <div className="inspector-status"><div><small>Simulated Readiness</small><Badge status={status} /></div><div>
+            {frameRateRequirement ? <>
+              <small>Existing US Commercial Master</small><strong>{londonFrameRate.master}</strong>
+              <small>UK Broadcaster Requirement</small><strong>{londonFrameRate.requirement}</strong>
+            </> : <><small>Technical Specifications</small><strong>Not Recorded</strong></>}
+          </div></div>
           <p><Users size={18} /> Owner: {titleCaseLabel(requirement.department)}</p>
           <p><ClipboardCheck size={18} /> Verification: Unverified</p>
         </section>
         <section className="inset context-callout dependency-context"><GitBranch size={23} /><div><h3 className="eyebrow">Dependency Context</h3>{downstream.length ? <><p className="eyebrow">{downstream.length} Downstream Requirements</p><ul>{downstream.map(row => <li key={row.id}>{titleCaseLabel(row.title)}</li>)}</ul></> : <p>No downstream requirements are linked.</p>}<p>{requirement.consequence}</p></div></section>
+        {frameRateRequirement && <p>{londonFrameRate.action}</p>}
         <Forward onClick={() => onDomino(requirement.id)}><Target size={19} /> Open Stress Test</Forward>
       </LennysLens>
     </div>
