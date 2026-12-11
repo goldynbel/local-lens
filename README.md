@@ -1,6 +1,6 @@
 # Local Lens
 
-See what breaks before you commit. Local Lens helps the fictional Iron Atlas Fight League assess expansion into London, São Paulo, and Tokyo. The market intelligence is simulated, and the city images are AI-generated.
+See what breaks before you commit. Local Lens helps the fictional Zenkai Fighting Championship (ZFC) assess expansion into London, São Paulo, and Tokyo. The market intelligence is simulated and unverified, and the city images are AI-generated.
 
 ## Demo flow
 
@@ -41,3 +41,16 @@ The baseline score is the rounded weighted average of requirement credits. Ready
 A selected scenario blocks its originating requirement. Blocked disruptions apply the severity stored on each downstream link, and at-risk disruptions relay at-risk severity. A node can be queued again only when its scenario severity increases. Each requirement contributes once to readiness and retains its baseline severity if that is worse. An affected requirement includes any node reached by the scenario, even if its effective status is unchanged.
 
 A blocked critical requirement triggers **Hold launch**. Otherwise the revised score determines the recommendation. Below 65 is **Defer commitment**, 65–84 is **Proceed with conditions**, and 85 or higher is **Proceed with monitoring**. Actions rank critical blockers first, then sort by severity, scenario origin, and weight.
+
+## Data needed for verified intelligence
+
+The redesign uses the existing simulated requirements, owners, dependencies, and scenarios. The portfolio figure is the arithmetic mean of the market baseline scores. Department readiness uses the existing weighted readiness calculation across that department's requirements. Scenario activity contains only stress tests run in the current browser session.
+
+| Record | Fields needed |
+| --- | --- |
+| Evidence | ID, market and requirement IDs, source URL or asset reference, publisher, observed date, and simulated or external provenance. |
+| Verification | Requirement and evidence IDs, review state, reviewer, review date, and review notes. A requirement's simulated readiness score is independent of verification. |
+| Technical specification | Requirement ID, dimension, existing asset value, destination requirement, unit, effective date, and evidence IDs for both values. |
+| Persistent activity | Run ID, market and scenario IDs, execution time, actor or session, dataset revision, baseline and resulting readiness, and recommendation. |
+
+These records are a proposed schema for a future release. The current Supabase schema needs no migration for this redesign.

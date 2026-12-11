@@ -1,158 +1,92 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, BarChart3, ChevronDown, CircleHelp, Clipboard, FlaskConical, Globe2, House, Layers3, Network, Radio, RotateCcw, ShieldAlert, Target, Users } from "lucide-react";
-import DependencyGraph from "./dependency-graph";
-import LennysLens from "./lennys-lens";
-import { assess, statusLabel, type Dataset, type Requirement, type Status } from "../lib/simulation";
+import { Building2, FileText, FlaskConical, Globe2, LayoutGrid, Network } from "lucide-react";
+import { pageLabels } from "../lib/display-labels";
+import CommandCenter from "./command-center";
+import ExecutiveBrief from "./executive-brief";
+import MarketDomino from "./market-domino";
+import MarketProfile from "./market-profile";
+import { PROPERTY, type SessionRun } from "./intelligence-ui";
+import { assess, type Dataset } from "../lib/simulation";
 
 const tabs = [
-  { id: "command", title: "Command Center", Icon: House },
-  { id: "profile", title: "Market Profile", Icon: Globe2 },
-  { id: "domino", title: "Market Domino", Icon: Network },
-  { id: "brief", title: "Executive Brief", Icon: Layers3 },
+  { id: "command", title: pageLabels.command, Icon: LayoutGrid },
+  { id: "profile", title: pageLabels.profile, Icon: Globe2 },
+  { id: "domino", title: pageLabels.domino, Icon: Network },
+  { id: "brief", title: pageLabels.brief, Icon: FileText },
 ] as const;
 type View = typeof tabs[number]["id"];
-
-function Badge({ status }: { status: Status }) {
-  return <span className={`status ${status}`}><i />{statusLabel[status]}</span>;
-}
-
-function Rules() {
-  return <details className="rules"><summary><CircleHelp size={16} /> How readiness is calculated</summary>
-    <p>Each requirement contributes its weight multiplied by a status credit. Ready earns 100%, at risk earns 50%, and blocked earns 0%. The score is rounded after dividing earned credit by total weight.</p>
-    <p>A scenario blocks its origin. A blocked shock applies the severity on each outgoing link. An at-risk shock relays at-risk status. The strongest scenario impact wins, and a requirement keeps its baseline status if it is already worse. Each requirement counts once.</p>
-    <p>A critical blocker holds the launch. Otherwise, scores below 65 defer commitment, scores from 65 to 84 proceed with conditions, and scores of 85 or higher proceed with monitoring.</p>
-  </details>;
-}
-
-function ActionList({ items }: { items: Requirement[] }) {
-  return items.length ? <ol className="actions">{items.map(row => <li key={row.id}><span><strong>{row.action}</strong><small>{row.department} · {row.title}</small></span></li>)}</ol> : <p>Maintain launch monitoring and confirm owners before committing.</p>;
-}
 
 export default function Dashboard({ data, source }: { data: Dataset; source: "supabase" | "demo" | "fallback" }) {
   const [view, setView] = useState<View>("command");
   const [marketId, setMarketId] = useState(data.markets[0].id);
-  const [scenarioId, setScenarioId] = useState<string>();
-  const [copy, setCopy] = useState("");
-  const [manualSummary, setManualSummary] = useState("");
+  const [selectedId, setSelectedId] = useState<string>();
+  const [activeId, setActiveId] = useState<string>();
+  const [runs, setRuns] = useState<SessionRun[]>([]);
   const market = data.markets.find(item => item.id === marketId)!;
   const requirements = data.requirements.filter(row => row.market_id === marketId);
   const dependencies = data.dependencies.filter(row => row.market_id === marketId);
   const scenarios = data.scenarios.filter(row => row.market_id === marketId);
-  const scenario = scenarios.find(row => row.id === scenarioId);
-  const result = assess(requirements, dependencies, scenario);
   const baseline = assess(requirements, dependencies);
-  const selectMarket = (id: string) => { setMarketId(id); setScenarioId(undefined); setCopy(""); setManualSummary(""); };
-  const navigate = (next: View) => { setView(next); setCopy(""); setManualSummary(""); window.scrollTo({ top: 0, behavior: "instant" }); };
-  const focusMarkets = () => document.getElementById("markets")?.scrollIntoView({ behavior: "smooth" });
+  const recommended = [...scenarios].sort((a, b) =>
+    assess(requirements, dependencies, a).revised - assess(requirements, dependencies, b).revised
+  )[0];
+  const selected = scenarios.find(row => row.id === selectedId) ?? recommended;
+  const active = scenarios.find(row => row.id === activeId);
+  const result = active ? assess(requirements, dependencies, active) : baseline;
+  const portfolio = data.markets.map(item => ({ market: item, baseline: assess(data.requirements.filter(row => row.market_id === item.id), []) }));
 
-  const copyBrief = async () => {
-    const implications = scenario ? result.affected : result.actions;
-    const summary = [
-      `LOCAL LENS | IRON ATLAS FIGHT LEAGUE | SIMULATED DATA`,
-      `${market.name} · ${scenario?.title ?? "Baseline assessment"}`,
-      `Original readiness: ${result.original}%`,
-      `Revised readiness: ${result.revised}% (${result.delta} percentage points)`,
-      `Recommendation: ${result.recommendation}`,
-      `Affected departments: ${result.departments.join(", ") || "None under baseline"}`,
-      `Critical blockers: ${result.blockers.map(row => row.title).join(", ") || "None"}`,
-      "Commercial implications",
-      ...implications.map(row => `- ${row.department}: ${row.consequence}`),
-      "Prioritized recommended actions",
-      ...result.actions.map((row, index) => `${index + 1}. ${row.action} (${row.department})`),
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(summary);
-      setManualSummary("");
-      setCopy("Summary copied.");
-    } catch {
-      setManualSummary(summary);
-      setCopy("Clipboard unavailable. Select and copy the summary below.");
-    }
-  };
+  function selectMarket(id: string) {
+    setMarketId(id);
+    setSelectedId(undefined);
+    setActiveId(undefined);
+  }
+
+  function navigate(next: View) {
+    setView(next);
+    window.scrollTo(0, 0);
+  }
+
+  function activate() {
+    if (!selected) return;
+    const readiness = assess(requirements, dependencies, selected).revised;
+    const time = new Date().toISOString();
+    setActiveId(selected.id);
+    setRuns(previous => [{ id: previous.length + 1, marketId: market.id, market: market.name, scenarioId: selected.id, scenario: selected.title, readiness, time }, ...previous]);
+  }
+
+  function openRun(run: SessionRun) {
+    setMarketId(run.marketId);
+    setSelectedId(run.scenarioId);
+    setActiveId(run.scenarioId);
+    navigate("domino");
+  }
+
+  function openDomino(origin?: string) {
+    setSelectedId(scenarios.find(row => row.origin_id === origin)?.id ?? recommended?.id);
+    setActiveId(undefined);
+    navigate("domino");
+  }
 
   return <div className="shell">
-    <aside className="sidebar">
-      <button className="brand" onClick={() => navigate("command")} aria-label="Local Lens home"><span className="logo"><Target size={24} /></span><span>LOCAL<span className="brand-accent">LENS</span></span></button>
-      <div className="workspace"><span className="workspace-icon"><Activity size={17} /></span><div><strong>Iron Atlas</strong><small>Fight League</small></div></div>
-      <nav aria-label="Workspace">{tabs.map(({ id, title, Icon }) => <button key={id} onClick={() => navigate(id)} aria-current={view === id ? "page" : undefined} className={view === id ? "current" : ""}><Icon size={18} /><span>{title}</span></button>)}</nav>
-      <div className="side-foot"><div><i />{source === "supabase" ? "Supabase connected" : source === "fallback" ? "Supabase unavailable" : "Local demo dataset"}</div><small>International expansion workspace</small></div>
-    </aside>
-    <div className="workspace-main">
-      <header className="topbar"><div className="breadcrumb"><Globe2 size={17} /> <span>Expansion strategy</span><span className="slash">/</span><strong>{tabs.find(tab => tab.id === view)?.title}</strong></div><span className="sim-label"><FlaskConical size={14} /> Simulated data</span></header>
-      <main className="content">
-        {source === "fallback" && <p className="notice" role="status">Supabase could not be read. Showing the bundled simulation.</p>}
-        {view === "command" ? <>
-          <section className="hero">
-            <div className="hero-orbits" aria-hidden="true"><i /><i /><i /><i /><b /><em /><span /></div>
-            <div className="hero-copy"><span className="eyebrow"><i /> GLOBAL EXPANSION · IRON ATLAS FIGHT LEAGUE</span>
-              <h1>See what breaks<br />before you <em>commit.</em></h1>
-              <p>Assess market readiness and stress-test the decisions that could put an international launch at risk.</p>
-              <div className="hero-actions"><button className="primary" onClick={() => navigate("domino")}><Network size={17} /> Open Market Domino <ArrowRight size={16} /></button><button className="secondary" onClick={focusMarkets}>Explore markets <ArrowDownRight size={16} /></button></div>
-            </div>
-          </section>
-          <LennysLens marketName={market.name} requirements={requirements} result={baseline} />
-          <section className="markets" id="markets">
-            <div className="section-head"><div><h2>Expansion markets</h2><p>Compare baseline readiness and investigate the risks behind each score.</p></div><span className="count"><Globe2 size={15} /> {data.markets.length} markets</span></div>
-            <div className="market-grid">{data.markets.map(item => {
-              const score = assess(data.requirements.filter(row => row.market_id === item.id), []);
-              return <article className="market-card" key={item.id}>
-                <div className={`market-photo city-${item.id}`}><span className="city-code">{item.code}</span><div><h3>{item.name}</h3><p>{item.country}</p></div></div>
-                <div className="market-body"><div className="score-line"><span>Market readiness</span><strong>{score.original}<small>%</small></strong></div>
-                  <div className="meter" role="meter" aria-label={`${item.name} readiness`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={score.original}><span style={{ width: `${score.original}%` }} /></div>
-                  <p className="market-risk">{score.actions[0]?.title ? <><ShieldAlert size={15} /> {score.actions[0].title}</> : "All requirements ready"}</p>
-                  <p className="market-action">{score.actions[0]?.action ?? "Maintain launch monitoring."}</p>
-                  <button className="market-link" onClick={() => { selectMarket(item.id); navigate("profile"); }}>View market profile <ArrowUpRight size={16} /></button>
-                </div>
-              </article>;
-            })}</div>
-          </section>
-          <section className="panel feature"><span className="feature-icon"><Network size={25} /></span><div><h2>Market Domino</h2><p>See how one disruption changes the launch plan across departments.</p><button className="text-button" onClick={() => navigate("domino")}>Run a scenario <ArrowRight size={16} /></button></div></section>
-        </> : <>
-          <div className="view-head"><div><span className="eyebrow">{market.country} · IRON ATLAS FIGHT LEAGUE</span><h1>{tabs.find(tab => tab.id === view)?.title}</h1>
-            <p>{view === "profile" ? market.note : view === "domino" ? "Stress-test the dependencies behind your launch decision." : "Turn the assessment into a launch decision and an action plan."}</p></div>
-            <label className="market-select"><Globe2 size={17} /><select aria-label="Select market" value={marketId} onChange={event => selectMarket(event.target.value)}>{data.markets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><ChevronDown size={15} /></label>
-          </div>
-          {view === "profile" && <>
-            <div className="metric-grid"><Metric label="Market readiness" value={`${result.revised}%`} detail={scenario?.title ?? "Baseline assessment"} Icon={BarChart3} /><Metric label="Critical blockers" value={result.blockers.length} detail="Blocked launch requirements" Icon={ShieldAlert} /><Metric label="Recommendation" value={result.recommendation} detail={market.name} Icon={Target} /></div>
-            <section className="panel requirements"><div className="panel-head"><div><h2>Commercial requirements</h2><p>{requirements.length} requirements across {new Set(requirements.map(row => row.department)).size} functions</p></div><button className="secondary" onClick={() => navigate("domino")}>Simulate disruption <ArrowRight size={16} /></button></div>
-              <div className="table-scroll"><table><thead><tr><th>Requirement</th><th>Department</th><th>Status</th><th>Potential consequence</th></tr></thead><tbody>{requirements.map(row => <tr key={row.id}><th scope="row">{row.title}{row.critical && <small>Critical · Weight {row.weight}</small>}</th><td>{row.department}</td><td><Badge status={result.statuses.get(row.id)!} /></td><td>{row.consequence}</td></tr>)}</tbody></table></div>
-            </section>
-            <div className="bottom-grid"><section className="panel padded"><h2>Recommended actions</h2><ActionList items={result.actions.slice(0, 3)} /></section><LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} /></div><Rules />
-          </>}
-          {view === "domino" && <>
-            <section className="panel scenario-panel"><div className="panel-head"><div><h2>Choose a disruption</h2><p>{scenario ? scenario.description : "Select a scenario to run the simulation."}</p></div><button className="secondary" disabled={!scenario} onClick={() => setScenarioId(undefined)}><RotateCcw size={15} /> Reset</button></div>
-              <div className="scenario-grid">{scenarios.map(item => {
-                const Icon = item.id === "broadcast" ? AudioLines : item.id === "distribution" ? Radio : Users;
-                return <button key={item.id} className={item.id === scenarioId ? "active" : ""} aria-pressed={item.id === scenarioId} onClick={() => setScenarioId(item.id)}><Icon size={20} /><span>{item.title}</span></button>;
-              })}</div>
-            </section>
-            <div className="metric-grid" aria-live="polite"><Metric label="Market readiness" value={`${result.revised}%`} detail={scenario ? `${result.original}% baseline · ${result.delta} pts` : "Baseline assessment"} Icon={BarChart3} /><Metric label="Departments affected" value={result.departments.length} detail={scenario ? `${result.changed.length} status changes` : "No disruption selected"} Icon={Users} /><Metric label="Critical blockers" value={result.blockers.length} detail={result.recommendation} Icon={ShieldAlert} /></div>
-            <DependencyGraph key={`${marketId}/${scenarioId ?? "baseline"}`} requirements={requirements} dependencies={dependencies} scenario={scenario} result={result} />
-            <div className="bottom-grid"><section className="panel padded"><h2>Commercial impact</h2><p>{result.departments.length ? result.departments.join(" · ") : "No departments affected by a scenario."}</p><h3>Critical blockers</h3><p>{result.blockers.map(row => row.title).join(" · ") || "No critical blockers."}</p><button className="primary" onClick={() => navigate("brief")}>View executive brief <ArrowRight size={16} /></button></section><LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} /></div><Rules />
-          </>}
-          {view === "brief" && <>
-            <div className="metric-grid"><Metric label="Original readiness" value={`${result.original}%`} detail="Baseline assessment" Icon={BarChart3} /><Metric label="Revised readiness" value={`${result.revised}%`} detail={`${result.delta} percentage points`} Icon={Activity} /><Metric label="Recommendation" value={result.recommendation} detail={`${result.blockers.length} critical blockers`} Icon={Target} /></div>
-            <section className="panel brief"><div className="panel-head"><div><span className="eyebrow">SIMULATED LAUNCH ASSESSMENT</span><h2>{market.name} · {scenario?.title ?? "Baseline assessment"}</h2></div><button className="primary" onClick={copyBrief}><Clipboard size={16} /> Copy summary</button></div>
-              <div className="brief-content"><p role="status">{copy}</p>
-                {manualSummary && <textarea className="manual-summary" aria-label="Plain text summary" readOnly value={manualSummary} onFocus={event => event.currentTarget.select()} />}
-                <h3>Affected departments</h3><p>{result.departments.join(" · ") || "No disruption applied."}</p>
-                <h3>Critical blockers</h3><p>{result.blockers.map(row => row.title).join(" · ") || "No critical blockers."}</p>
-                <h3>Commercial implications</h3><ul>{(scenario ? result.affected : result.actions).map(row => <li key={row.id}><strong>{row.department} · {statusLabel[result.statuses.get(row.id)!]}</strong> {row.consequence}</li>)}</ul>
-                <h3>Prioritized recommended actions</h3><ActionList items={result.actions} />
-              </div>
-            </section>
-            <LennysLens marketName={market.name} requirements={requirements} result={result} scenario={scenario} isBrief />
-            <Rules />
-          </>}
-        </>}
-        <footer className="footer"><span>LOCAL LENS</span><span>Fictional organization and simulated market intelligence</span></footer>
-      </main>
-    </div>
+    <header className="topbar">
+      <button className="brand" aria-label="Local Lens Home" onClick={() => navigate("command")}><i className="slashes" aria-hidden="true" />LOCAL LENS</button>
+      <span className="tagline">See what breaks before you commit.</span>
+      <nav aria-label="Workspace">{tabs.map(({ id, title, Icon }) => <button key={id} onClick={() => navigate(id)} aria-current={view === id ? "page" : undefined}><Icon size={22} aria-hidden="true" />{title}</button>)}</nav>
+    </header>
+    <main className="content">
+      {source === "fallback" && <p className="notice" role="status">Supabase could not be read. Showing the bundled simulation.</p>}
+      <div className="workspace-context">
+        <div className="organization" aria-label="Selected Organization"><Building2 size={17} aria-hidden="true" /><strong>{PROPERTY}</strong><span>Demo Organization</span></div>
+        {view !== "command" && <label className="market-select"><Globe2 size={17} aria-hidden="true" /><span className="eyebrow">Market</span><select aria-label="Select Market" value={marketId} onChange={event => selectMarket(event.target.value)}>{data.markets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+      </div>
+      {view === "command" && <CommandCenter market={market} portfolio={portfolio} requirements={requirements} dependencies={dependencies} baseline={baseline} recommended={recommended} runs={runs} onSelect={selectMarket} onProfile={() => navigate("profile")} onDomino={() => openDomino()} onRun={openRun} />}
+      {view === "profile" && <MarketProfile key={marketId} market={market} requirements={requirements} dependencies={dependencies} result={result} runs={runs} onRun={openRun} onDomino={openDomino} />}
+      {view === "domino" && <MarketDomino market={market} requirements={requirements} dependencies={dependencies} scenarios={scenarios} selected={selected} active={active} baseline={baseline} result={result}
+        onSelect={id => { setSelectedId(id); setActiveId(undefined); }} onActivate={activate} onReset={() => setActiveId(undefined)} onBrief={() => navigate("brief")} />}
+      {view === "brief" && <ExecutiveBrief key={`${marketId}/${active?.id ?? "baseline"}`} market={market} result={result} scenario={active} requirements={requirements} />}
+      <footer className="footer"><span><FlaskConical size={15} /> Simulated Data · {PROPERTY} is fictional</span><span>{source === "supabase" ? "Supabase Connected" : source === "fallback" ? "Supabase Unavailable" : "Local Demo Dataset"}</span></footer>
+    </main>
   </div>;
-}
-
-function Metric({ label, value, detail, Icon }: { label: string; value: string | number; detail: string; Icon: typeof Activity }) {
-  return <div className="panel metric"><div>{label}<Icon size={18} /></div><strong>{value}</strong><small>{detail}</small></div>;
 }

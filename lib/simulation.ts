@@ -14,7 +14,6 @@ export type Dataset = {
   markets: Market[]; requirements: Requirement[]; dependencies: Dependency[]; scenarios: Scenario[];
 };
 
-export const statusLabel: Record<Status, string> = { ready: "Ready", at_risk: "At risk", blocked: "Blocked" };
 const severity = { ready: 0, at_risk: 1, blocked: 2 };
 const credit = { ready: 1, at_risk: 0.5, blocked: 0 };
 
