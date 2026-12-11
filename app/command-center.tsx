@@ -2,6 +2,7 @@ import { Activity, CheckCircle2, GitBranch, Network, Play, TriangleAlert } from 
 import { assess, type Assessment, type Dependency, type Market, type Requirement, type Scenario } from "../lib/simulation";
 import { ActivityRows, Decision, departmentInfo, departments, downstreamDepths, Forward, Score, SectionTitle, verdict, type SessionRun } from "./intelligence-ui";
 import { pageLabels, recommendationLabels, titleCaseLabel } from "../lib/display-labels";
+import { isCommercialAssetFailure } from "../lib/commercial-asset-scenario";
 import LennysLens from "./lennys-lens";
 
 type MarketView = { market: Market; baseline: Assessment };
@@ -62,7 +63,9 @@ export default function CommandCenter({ market, portfolio, requirements, depende
       </div>
       <div className="screen-stack">
         <LennysLens className="command-lens" pose="scout" role="The Scout" line="Looking good isn’t the same as being ready."
-          intro={origin ? `${market.name} is at ${baseline.original}% readiness. ${titleCaseLabel(origin.title)} reaches ${exposure} downstream requirements.` : market.note}>
+          intro={isCommercialAssetFailure(recommended) ?
+            `${market.name} is at ${baseline.original}% readiness. Even with a certified feed, missing sponsor graphics and promotional clips can put marketing, partner commitments, and event revenue at risk.` :
+            origin ? `${market.name} is at ${baseline.original}% readiness. ${titleCaseLabel(origin.title)} reaches ${exposure} downstream requirements.` : market.note}>
           {recommended && <button className="lens-cta" onClick={onDomino}><Play size={18} /><span><small className="eyebrow">Recommended Stress Test</small><strong>{titleCaseLabel(recommended.title)}</strong></span></button>}
         </LennysLens>
         <section className="panel section-pad"><SectionTitle>Commercial Readiness <span>— {market.name}</span></SectionTitle>

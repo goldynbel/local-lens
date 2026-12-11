@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Building2, FileText, FlaskConical, Globe2, LayoutGrid, Network } from "lucide-react";
 import { pageLabels } from "../lib/display-labels";
+import { commercialAssetScenario, scenarioInputs } from "../lib/commercial-asset-scenario";
 import CommandCenter from "./command-center";
 import ExecutiveBrief from "./executive-brief";
 import MarketDomino from "./market-domino";
@@ -27,14 +28,19 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   const market = data.markets.find(item => item.id === marketId)!;
   const requirements = data.requirements.filter(row => row.market_id === marketId);
   const dependencies = data.dependencies.filter(row => row.market_id === marketId);
-  const scenarios = data.scenarios.filter(row => row.market_id === marketId);
+  const existingScenarios = data.scenarios.filter(row => row.market_id === marketId);
+  const assetFailure = commercialAssetScenario(marketId, requirements, dependencies);
+  const scenarios = assetFailure ? [assetFailure, ...existingScenarios] : existingScenarios;
   const baseline = assess(requirements, dependencies);
-  const recommended = [...scenarios].sort((a, b) =>
+  const recommended = assetFailure ?? [...existingScenarios].sort((a, b) =>
     assess(requirements, dependencies, a).revised - assess(requirements, dependencies, b).revised
   )[0];
   const selected = scenarios.find(row => row.id === selectedId) ?? recommended;
   const active = scenarios.find(row => row.id === activeId);
-  const result = active ? assess(requirements, dependencies, active) : baseline;
+  const activeInputs = scenarioInputs(requirements, dependencies, active);
+  const result = active ? assess(activeInputs.requirements, activeInputs.dependencies, active) : baseline;
+  const graphInputs = active ? activeInputs : scenarioInputs(requirements, dependencies, selected);
+  const recommendedInputs = scenarioInputs(requirements, dependencies, recommended);
   const portfolio = data.markets.map(item => ({ market: item, baseline: assess(data.requirements.filter(row => row.market_id === item.id), []) }));
 
   function selectMarket(id: string) {
@@ -50,7 +56,8 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
 
   function activate() {
     if (!selected) return;
-    const readiness = assess(requirements, dependencies, selected).revised;
+    const inputs = scenarioInputs(requirements, dependencies, selected);
+    const readiness = assess(inputs.requirements, inputs.dependencies, selected).revised;
     const time = new Date().toISOString();
     setActiveId(selected.id);
     setRuns(previous => [{ id: previous.length + 1, marketId: market.id, market: market.name, scenarioId: selected.id, scenario: selected.title, readiness, time }, ...previous]);
@@ -64,7 +71,7 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
   }
 
   function openDomino(origin?: string) {
-    setSelectedId(scenarios.find(row => row.origin_id === origin)?.id ?? recommended?.id);
+    setSelectedId(existingScenarios.find(row => row.origin_id === origin)?.id ?? recommended?.id);
     setActiveId(undefined);
     navigate("domino");
   }
@@ -81,11 +88,11 @@ export default function Dashboard({ data, source }: { data: Dataset; source: "su
         <div className="organization" aria-label="Selected Organization"><Building2 size={17} aria-hidden="true" /><strong>{PROPERTY}</strong><span>Demo Organization</span></div>
         {view !== "command" && <label className="market-select"><Globe2 size={17} aria-hidden="true" /><span className="eyebrow">Market</span><select aria-label="Select Market" value={marketId} onChange={event => selectMarket(event.target.value)}>{data.markets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
       </div>
-      {view === "command" && <CommandCenter market={market} portfolio={portfolio} requirements={requirements} dependencies={dependencies} baseline={baseline} recommended={recommended} runs={runs} onSelect={selectMarket} onProfile={() => navigate("profile")} onDomino={() => openDomino()} onRun={openRun} />}
-      {view === "profile" && <MarketProfile key={marketId} market={market} requirements={requirements} dependencies={dependencies} result={result} runs={runs} onRun={openRun} onDomino={openDomino} />}
-      {view === "domino" && <MarketDomino market={market} requirements={requirements} dependencies={dependencies} scenarios={scenarios} selected={selected} active={active} baseline={baseline} result={result}
+      {view === "command" && <CommandCenter market={market} portfolio={portfolio} {...recommendedInputs} baseline={baseline} recommended={recommended} runs={runs} onSelect={selectMarket} onProfile={() => navigate("profile")} onDomino={() => openDomino()} onRun={openRun} />}
+      {view === "profile" && <MarketProfile key={marketId} market={market} {...activeInputs} result={result} runs={runs} onRun={openRun} onDomino={openDomino} />}
+      {view === "domino" && <MarketDomino market={market} {...graphInputs} scenarios={scenarios} selected={selected} active={active} baseline={baseline} result={result}
         onSelect={id => { setSelectedId(id); setActiveId(undefined); }} onActivate={activate} onReset={() => setActiveId(undefined)} onBrief={() => navigate("brief")} />}
-      {view === "brief" && <ExecutiveBrief key={`${marketId}/${active?.id ?? "baseline"}`} market={market} result={result} scenario={active} requirements={requirements} />}
+      {view === "brief" && <ExecutiveBrief key={`${marketId}/${active?.id ?? "baseline"}`} market={market} result={result} scenario={active} requirements={activeInputs.requirements} />}
       <footer className="footer"><span><FlaskConical size={15} /> Simulated Data · {PROPERTY} is fictional</span><span>{source === "supabase" ? "Supabase Connected" : source === "fallback" ? "Supabase Unavailable" : "Local Demo Dataset"}</span></footer>
     </main>
   </div>;

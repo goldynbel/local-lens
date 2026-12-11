@@ -3,6 +3,7 @@ import { type Assessment, type Dependency, type Market, type Requirement, type S
 import DependencyGraph from "./dependency-graph";
 import { Badge, Decision, departmentInfo, Forward, Rules, Score, verdict } from "./intelligence-ui";
 import { pageLabels, statusLabels, titleCaseLabel } from "../lib/display-labels";
+import { isCommercialAssetFailure } from "../lib/commercial-asset-scenario";
 import LennysLens from "./lennys-lens";
 
 type Props = {
@@ -20,6 +21,11 @@ export default function MarketDomino({ market, requirements, dependencies, scena
   const activeTone = verdict(result).tone;
   const atRisk = other.filter(row => result.statuses.get(row.id) === "at_risk").length;
   const blocked = other.filter(row => result.statuses.get(row.id) === "blocked").length;
+  const scenarioNote = origin ?
+    isCommercialAssetFailure(active) ?
+      `The feed remains certified, but commercial asset delivery is blocked. ${result.departments.length} departments are affected. ${origin.action}` :
+      `${origin.title} is blocked by this simulated disruption. ${result.departments.length} departments are affected.` :
+    selected?.description ?? "Choose a scenario to start.";
 
   return <>
     <div className="page-title"><div><p className="eyebrow"><i className="slashes" /> Signature Intelligence Engine</p><h1>{pageLabels.domino}</h1></div><p>Stress-test a commercial change and see the downstream impact across {market.name}.</p></div>
@@ -46,7 +52,7 @@ export default function MarketDomino({ market, requirements, dependencies, scena
           <button className="primary" onClick={onActivate} disabled={!selected || active?.id === selected.id}><Play size={17} /> Activate Stress Test</button>
         </div>
         <div className={`scenario-note ${active ? `scenario-active ${activeTone}` : ""}`} aria-live="polite">
-          {active ? <TriangleAlert size={23} /> : <Info size={22} />}<div><strong>{active ? "Simulation Results" : "Scenario Preview"}</strong><p>{origin ? `${origin.title} is blocked by this simulated disruption. ${result.departments.length} departments are affected.` : selected?.description ?? "Choose a scenario to start."}</p></div>
+          {active ? <TriangleAlert size={23} /> : <Info size={22} />}<div><strong>{active ? "Simulation Results" : "Scenario Preview"}</strong><p>{scenarioNote}</p></div>
         </div>
         <h3 className="eyebrow">Key Impacts</h3>
         {other.length ? <ul className="impact-list">{other.map(row => {
