@@ -1,3 +1,7 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/roboto-condensed";
+import "@fontsource-variable/roboto-condensed/wght-italic.css";
+
 import type { Metadata } from "next";
 import "./globals.css";
 

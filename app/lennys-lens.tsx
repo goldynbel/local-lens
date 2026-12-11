@@ -1,55 +1,29 @@
 import Image from "next/image";
-import { Target } from "lucide-react";
-import { statusLabel, type Assessment, type Requirement, type Scenario } from "../lib/simulation";
+import type { ReactNode } from "react";
 
-type Props = {
-  marketName: string;
-  requirements: Requirement[];
-  result: Assessment;
-  scenario?: Scenario;
-  isBrief?: boolean;
+export type LennyPose = "scout" | "analyst" | "strategist" | "risk" | "advisor";
+
+const alt: Record<LennyPose, string> = {
+  scout: "Lenny, a magnifying-glass mascot, shading his lens as he scouts",
+  analyst: "Lenny inspecting a detail through a handheld magnifier",
+  strategist: "Lenny considering a bar chart",
+  risk: "Lenny raising both hands in surprise as he spots a risk",
+  advisor: "Lenny smiling and presenting a checklist",
 };
 
-export default function LennysLens({ marketName, requirements, result, scenario, isBrief }: Props) {
-  const priority = result.actions[0];
-  const origin = requirements.find(row => row.id === scenario?.origin_id);
-  const downstream = [...result.activeEdges].find(edge =>
-    edge.source_id === origin?.id && edge.impact === "blocked"
-  ) ?? [...result.activeEdges].find(edge => edge.source_id === origin?.id);
-
-  const line = isBrief ? "Here’s the play." :
-    scenario ? "Watch the ripple effect." :
-    priority && result.statuses.get(priority.id) === "blocked" ? "Small detail. Big consequences." :
-    "Looking good isn’t the same as being ready.";
-
-  let observation = `${marketName} is at ${result.revised}% readiness.`;
-  if (origin) {
-    const count = result.departments.length;
-    observation = `${origin.title} is blocked. ${count} ${count === 1 ? "department is" : "departments are"} affected, and readiness moves from ${result.original}% to ${result.revised}%.`;
-  } else if (priority) {
-    observation += ` ${priority.title} is ${statusLabel[result.statuses.get(priority.id) ?? priority.status].toLowerCase()}.`;
-  } else {
-    observation += " Every assessed requirement is ready.";
-  }
-
-  const implication = downstream?.reason ?? priority?.consequence ??
-    "Changes to a launch requirement can affect dependent teams as commitments become binding.";
-  const action = priority?.action ?? "Confirm requirement owners and keep monitoring dependencies before committing.";
-
-  return <aside className="panel lenny">
-    <div className="lenny-copy">
-      <div className="lenny-heading"><Target size={18} aria-hidden="true" /><h2>Lenny’s Lens</h2><span>{marketName} · {scenario ? "Scenario" : "Baseline"}</span></div>
-      <div aria-live="polite" aria-atomic="true">
-        <p className="lenny-line">{line}</p>
-        <dl className="lenny-insight">
-          <div><dt>Observation</dt><dd>{observation}</dd></div>
-          <div><dt>Commercial implication</dt><dd>{implication}</dd></div>
-          <div><dt>Next move</dt><dd>{isBrief && <strong>{result.recommendation}. </strong>}{action}</dd></div>
-        </dl>
+export default function LennysLens({ pose, role, line, intro, children, className = "" }: {
+  pose: LennyPose; role: string; line: string; intro?: ReactNode; children?: ReactNode; className?: string;
+}) {
+  return <aside className={`panel lens ${className}`}>
+    <div className="lens-hero">
+      <div className="lens-heading">
+        <h2 className="section-title"><i className="slashes" aria-hidden="true" />Lenny’s Lens</h2>
+        <p className="eyebrow">{role}</p>
+        <p className="lens-line">{line}</p>
+        {intro && <div className="lens-intro">{intro}</div>}
       </div>
+      <Image className="lens-art" data-pose={pose} key={pose} src={`/lenny-v2/lenny-${pose}.png`} width={220} height={300} alt={alt[pose]} unoptimized />
     </div>
-    <div className="lenny-stage">
-      <Image src="/lenny/mascot.webp" alt="Lenny, a cartoon magnifying glass in a bucket hat, gloves, and sneakers" width={540} height={540} unoptimized />
-    </div>
+    {children && <div className="lens-content">{children}</div>}
   </aside>;
 }
